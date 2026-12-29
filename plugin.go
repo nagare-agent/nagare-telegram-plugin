@@ -12,8 +12,8 @@ import (
 
 	"github.com/mymmrac/telego"
 	tu "github.com/mymmrac/telego/telegoutil"
-	contracts "github.com/nagare-agent/nagare/pkgs/plugin/contracts"
-	sdk "github.com/nagare-agent/nagare/pkgs/plugin/sdk"
+	contracts "github.com/nagare-agent/nagare/v2/pkgs/plugin/contracts"
+	sdk "github.com/nagare-agent/nagare/v2/pkgs/plugin/sdk"
 )
 
 // discardLogger is used when the plugin client is not wired up, so unit tests

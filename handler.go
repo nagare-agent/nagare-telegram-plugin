@@ -7,7 +7,7 @@ import (
 	"strconv"
 
 	tu "github.com/mymmrac/telego/telegoutil"
-	"github.com/nagare-agent/nagare/pkgs/message"
+	"github.com/nagare-agent/nagare/v2/pkgs/message"
 )
 
 func (tp *TelegramPlugin) OnReceivedChatMessage(channelID, chunk string) {

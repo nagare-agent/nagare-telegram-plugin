@@ -8,7 +8,7 @@ import (
 	"os"
 
 	"github.com/mymmrac/telego"
-	sdk "github.com/nagare-agent/nagare/pkgs/plugin/sdk"
+	sdk "github.com/nagare-agent/nagare/v2/pkgs/plugin/sdk"
 )
 
 //go:embed metadata.json

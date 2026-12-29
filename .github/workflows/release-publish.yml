@@ -1,0 +1,104 @@
+name: Release Publish
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to upload plugin packages to (e.g., v1.1.0)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build (${{ matrix.target }})
+    runs-on: ${{ matrix.os }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            target: linux-amd64
+
+          - os: macos-15-intel
+            target: darwin-amd64
+
+          - os: windows-latest
+            target: windows-amd64
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.27"
+          cache: true
+
+      - name: Test
+        shell: bash
+        run: go test ./...
+
+      - name: Build plugin package
+        shell: bash
+        env:
+          PLUGIN_SIGNING_KEY: ${{ secrets.NAGARE_PLUGIN_SIGNING_KEY }}
+        run: |
+          set -euo pipefail
+          version="$(go list -m -f '{{.Version}}' github.com/nagare-agent/nagare/v2)"
+          sign_args=()
+          cleanup() { rm -f plugin-signing-key.pem; }
+          trap cleanup EXIT
+          if [ -n "${PLUGIN_SIGNING_KEY:-}" ]; then
+            printf '%s\n' "$PLUGIN_SIGNING_KEY" > plugin-signing-key.pem
+            sign_args=(--sign plugin-signing-key.pem)
+          fi
+          go run "github.com/nagare-agent/nagare/v2/cli@${version}" plugin build "${sign_args[@]}"
+
+          mkdir -p dist
+          package_name="$(sed -n 's/.*"package_name"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' metadata.json | head -n 1)"
+          test -n "$package_name"
+          archive="${package_name}.nagare_plugin"
+          cp "$archive" "dist/${package_name}-${{ matrix.target }}.nagare_plugin"
+          if [ -f "${archive}.sig" ]; then
+            cp "${archive}.sig" "dist/${package_name}-${{ matrix.target }}.nagare_plugin.sig"
+          fi
+          ls -lh dist/
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: plugin-${{ matrix.target }}
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 7
+
+  release:
+    needs: build
+    name: Publish Release
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: downloaded-artifacts
+
+      - name: Prepare release files
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p final-packed
+          find downloaded-artifacts -type f -exec cp {} final-packed/ \;
+          test -n "$(find final-packed -maxdepth 1 -type f -print -quit)"
+          ls -lh final-packed/
+
+      - name: Upload packages to Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.tag }}
+          files: final-packed/*
