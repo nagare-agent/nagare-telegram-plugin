@@ -8,6 +8,48 @@ import (
 	"github.com/mymmrac/telego"
 )
 
+func TestTelegramChatName(t *testing.T) {
+	tests := []struct {
+		name string
+		chat telego.Chat
+		want string
+	}{
+		{
+			name: "chat title takes precedence",
+			chat: telego.Chat{Title: "Team Chat", FirstName: "Alice", Username: "alice"},
+			want: "Team Chat",
+		},
+		{
+			name: "private chat full name",
+			chat: telego.Chat{FirstName: "Alice", LastName: "Smith"},
+			want: "Alice Smith",
+		},
+		{
+			name: "private chat first name only",
+			chat: telego.Chat{FirstName: "Alice", Username: "alice"},
+			want: "Alice",
+		},
+		{
+			name: "username fallback",
+			chat: telego.Chat{Username: "alice"},
+			want: "@alice",
+		},
+		{
+			name: "empty chat metadata",
+			chat: telego.Chat{Type: telego.ChatTypePrivate},
+			want: "",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := telegramChatName(tt.chat); got != tt.want {
+				t.Fatalf("telegramChatName() = %q, want %q", got, tt.want)
+			}
+		})
+	}
+}
+
 func TestTelegramQueueFlow(t *testing.T) {
 	tp := &TelegramPlugin{
 		channels:     make(map[string]struct{}),

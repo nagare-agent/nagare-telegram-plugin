@@ -31,6 +31,8 @@ github.com/mymmrac/telego v1.12.1 h1:yx1T5pPSNsU3BjLR7jnfY0D4dtL9caH58Y9e8uzjR88
 github.com/mymmrac/telego v1.12.1/go.mod h1:K4z3Z3Qr6AA8yEjSry3JGScu506NlLl1O4Gqascmop4=
 github.com/nagare-agent/nagare/v2 v2.0.1 h1:BSpUBPxLV3x2LyzZdYSYCYpjKfgsF7j3usfwSbGFKoQ=
 github.com/nagare-agent/nagare/v2 v2.0.1/go.mod h1:Dy0MVyYwht1DPhk6YGRfWYy82lParLC6lAbYwbr1S+s=
+github.com/nagare-agent/nagare/v2 v2.1.1-0.20261230122825-c3c0f1be7c80 h1:7TBI5+MY/IR2zqRhvKvyLgFpYe4Bj1e4X1G4YfczQdI=
+github.com/nagare-agent/nagare/v2 v2.1.1-0.20261230122825-c3c0f1be7c80/go.mod h1:Dy0MVyYwht1DPhk6YGRfWYy82lParLC6lAbYwbr1S+s=
 github.com/pb33f/ordered-map/v2 v2.3.1 h1:5319HDO0aw4DA4gzi+zv4FXU9UlSs3xGZ40wcP1nBjY=
 github.com/pb33f/ordered-map/v2 v2.3.1/go.mod h1:qxFQgd0PkVUtOMCkTapqotNgzRhMPL7VvaHKbd1HnmQ=
 github.com/pmezard/go-difflib v1.0.0/go.mod h1:iKH77koFhYxTK1pcRnkKkqfTogsbg7gZNVY4sRDYZ/4=

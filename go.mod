@@ -4,7 +4,7 @@ go 1.27.4
 
 require (
 	github.com/mymmrac/telego v1.12.1
-	github.com/nagare-agent/nagare/v2 v2.0.1
+	github.com/nagare-agent/nagare/v2 v2.1.1-0.20261230122825-c3c0f1be7c80
 )
 
 require (

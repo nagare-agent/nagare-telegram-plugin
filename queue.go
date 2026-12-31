@@ -70,7 +70,7 @@ func (tp *TelegramPlugin) handleSingleMessage(ctx context.Context, update *teleg
 	}
 
 	if !tp.hasChannel(channelID) {
-		if err := tp.pluginClient.PrepareChatChannel(ctx, channelID); err != nil {
+		if err := tp.pluginClient.PrepareChatChannel(ctx, channelID, telegramChatName(update.Message.Chat)); err != nil {
 			_ = tp.sendTextMessage(ctx, chatIntID, "Oops! Error while preparing chat channel")
 			return
 		}
@@ -138,6 +138,19 @@ func (tp *TelegramPlugin) handleSingleMessage(ctx context.Context, update *teleg
 		tp.finishProcessing(channelID)
 		return
 	}
+}
+
+func telegramChatName(chat telego.Chat) string {
+	if title := strings.TrimSpace(chat.Title); title != "" {
+		return title
+	}
+	if name := strings.TrimSpace(strings.Join([]string{chat.FirstName, chat.LastName}, " ")); name != "" {
+		return name
+	}
+	if username := strings.TrimSpace(chat.Username); username != "" {
+		return "@" + username
+	}
+	return ""
 }
 
 // isChatIDCommand reports whether the message is the /chat_id command
